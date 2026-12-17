@@ -1072,20 +1072,35 @@
   input[type=checkbox] { accent-color: var(--accent); cursor: pointer; }
 
   .hidden { display: none; }
+  body { background:#f8f8f8; font-family:Arial,sans-serif; }
+  .top-nav { background:#f3f3f3; color:#161616; height:64px; padding:0 24px; }
+  .top-nav .logo { font-size:22px; font-weight:700; }
+  .page { max-width:none; margin-left:220px; padding:30px; }
+  .production-sidebar { position:fixed; top:64px; bottom:0; width:220px; background:#eee; border-right:1px solid #d6d6d6; padding:18px 22px; line-height:3.3; font-size:15px; overflow:auto; }
+  .production-sidebar .selected { color:#65a331; }
+  .page-header { background:white; border:1px solid #e0e0e0; padding:20px; border-radius:5px; box-shadow:0 2px 2px #0002; }
+  .page-header h1 { font-size:28px; font-weight:500; }
+  .page-header p { display:none; }
+  a { color:#65a331; }
+  .annotation { display:inline-flex; align-items:center; justify-content:center; border:1px solid #5e8f37; border-radius:50%; background:white; color:#477b25; width:20px; height:20px; font-size:11px; cursor:pointer; vertical-align:middle; }
+  .stats-bar { grid-template-columns:repeat(6,minmax(0,1fr)); }
+  @media(max-width:1200px) { .stats-bar { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+  @media(max-width:800px) { .production-sidebar { display:none; } .page { margin-left:0; padding:16px; } }
 </style>
 </head>
 <body>
 
 <nav class="top-nav">
-  <span class="logo">Onboarding Homebase</span>
+  <span class="logo">Raptive</span>
 </nav>
+<aside class="production-sidebar" aria-label="Admin navigation">◷　My Activity<br>■　Applications<br><span class="selected">✈　Onboarding</span><br>◉　Sites<br>▦　Organizations<br>♟　Dashboard Alerts<br>▣　Notes<br>●　Users<br>△　Change History<br>⚙　Admin</aside>
 
 <div class="page">
 
   <!-- Header -->
   <div class="page-header">
     <div>
-      <h1>Onboarding Homebase</h1>
+      <h1>Onboarding Homebase <button class="annotation" onclick="alert('4. Preset reports respect the existing owner and other filters. Pending GAM and domain thresholds use status timestamps: more than 7 and 14 days respectively. Counts represent distinct sites.')">4</button> <button class="annotation" onclick="alert('5. Admin notes are currently available on the Salesforce project but not the opportunity. Onboarding Analysis and Install notes currently require navigating to the application.')">5</button></h1>
       <p>Track and manage onboarding progress across all your creator sites</p>
     </div>
   </div>
@@ -1094,7 +1109,7 @@
   <div class="stats-bar">
     <div class="stat-card todays-projects" role="button" tabindex="0" aria-pressed="false" onclick="toggleStatFilter('today-projects')" onkeydown="onStatCardKeydown(event, 'today-projects')" title="Show today's projects">
       <div class="value">2</div>
-      <div class="label">Today's Projects</div>
+      <div class="label">Projects Started <button class="annotation" onclick="event.stopPropagation();alert('1. Projects Started: Actual Start Date is today. Future enhancement: use the Zendesk welcome letter timestamp as the Actual Start Date.')">1</button></div>
       </div>
     <div class="stat-card needs-attention" role="button" tabindex="0" aria-pressed="false" onclick="toggleStatFilter('needs-attention')" onkeydown="onStatCardKeydown(event, 'needs-attention')" title="Show sites that need attention">
       <div class="value">5</div>
@@ -1102,12 +1117,14 @@
     </div>
     <div class="stat-card done" role="button" tabindex="0" aria-pressed="false" onclick="toggleStatFilter('pending-install')" onkeydown="onStatCardKeydown(event, 'pending-install')" title="Show sites pending install">
       <div class="value">2</div>
-      <div class="label">Pending Install</div>
+      <div class="label">Due for Install</div>
     </div>
     <div class="stat-card pending-2a" role="button" tabindex="0" aria-pressed="false" onclick="toggleStatFilter('pending-2a')" onkeydown="onStatCardKeydown(event, 'pending-2a')" title="Show sites pending second analysis">
       <div class="value">6</div>
-      <div class="label">Pending 2a</div>
+      <div class="label">2A Due</div>
     </div>
+    <div class="stat-card" data-filter="gam-issues" role="button" tabindex="0" aria-pressed="false" onclick="toggleStatFilter('gam-issues')" onkeydown="onStatCardKeydown(event, 'gam-issues')"><div class="value">0</div><div class="label">GAM Issues</div></div>
+    <div class="stat-card" data-filter="domain-issues" role="button" tabindex="0" aria-pressed="false" onclick="toggleStatFilter('domain-issues')" onkeydown="onStatCardKeydown(event, 'domain-issues')"><div class="value">0</div><div class="label">Unapproved Domains</div></div>
   </div>
 
   <!-- Filters Panel (Collapsible) -->
@@ -1226,7 +1243,7 @@
         </div>
       </div>
       <div class="filter-group filter-date-range">
-        <label>Scheduled Install Date</label>
+        <label>Close Date <button type="button" class="annotation" onclick="alert('6. Rename Scheduled Install Date to Close Date in Homebase.')">6</button></label>
         <div class="date-range-wrap">
           <div class="input-wrap"><input type="date" id="filterScheduledInstallDateFrom" onchange="filterTable()" title="From date"></div>
           <span class="date-range-sep">–</span>
@@ -1240,11 +1257,7 @@
     <div class="filter-row filter-presets">
       <label>Presets</label>
       <div class="preset-buttons">
-        <button type="button" class="btn-preset">GAM Issues</button>
-        <button type="button" class="btn-preset" id="presetPersonaIssues" onclick="applyPreset('persona-issues', this)">Persona Issues</button>
-        <button type="button" class="btn-preset">Pre-schedule</button>
-        <button type="button" class="btn-preset">Priority Onboards</button>
-        <button type="button" class="btn-preset">Remaining Month Install Forecast</button>
+        <span>Select a report card above to filter the table.</span>
       </div>
       <button type="button" class="btn-clear-sites" onclick="clearFilters()">Clear Filters</button>
     </div>
@@ -1276,7 +1289,7 @@
           <th class="col-badge sortable" data-sort="saGeneral">Site Analysis</th>
           <th class="col-badge sortable" data-sort="ssGeneral">Site Setup</th>
           <th class="col-badge sortable" data-sort="sa2General">Second Analysis</th>
-          <th class="col-badge"><span class="date-col-header"><select class="date-type-select" onchange="setDynamicDateType(this.value)" onclick="event.stopPropagation()"><option value="actualStartDate">Actual Start Date</option><option value="secondAnalysisDate">Second Analysis Date</option><option value="expectedInstallDate">Expected Install Date</option><option value="scheduledInstallDate">Scheduled Install Date</option></select><span class="sortable sort-indicator" data-sort="dynamicDate" onclick="event.stopPropagation(); sortByColumn('dynamicDate')" title="Sort">↕</span></span></th>
+          <th class="col-badge"><span class="date-col-header"><select class="date-type-select" onchange="setDynamicDateType(this.value)" onclick="event.stopPropagation()"><option value="actualStartDate">Actual Start Date</option><option value="secondAnalysisDate">Second Analysis Date</option><option value="expectedInstallDate">Expected Install Date</option><option value="scheduledInstallDate">Close Date</option></select><span class="sortable sort-indicator" data-sort="dynamicDate" onclick="event.stopPropagation(); sortByColumn('dynamicDate')" title="Sort">↕</span></span></th>
           <th class="col-badge sortable" data-sort="lastUpdated">Zendesk Ticket</th>
           <th class="col-notes">Notes</th>
         </tr>
@@ -1323,7 +1336,8 @@ function formatDateMdY(val) {
   return `${m}/${day}/${y}`;
 }
 
-const SALESFORCE_LINK = 'https://cafemedia.lightning.force.com/lightning/r/MPM4_BASE__Milestone1_Project__c/a0zQQ000001vxcHYAQ/view';
+const SALESFORCE_LINK = 'https://cafemedia.lightning.force.com/lightning/r/Opportunity/006QQ00001QsL3EYAV/view';
+const HANDOFF_LINK = 'https://cafemedia.lightning.force.com/lightning/r/Sales_Handoff__c/a0eQQ00000CUuFgYAL/view';
 const OWNERS = ['Antoinette', 'Amy', 'Michelle', 'Whitney'];
 const SERVICE_LEVELS = ['Rise', 'Insider', 'Platinum', 'Platinum Elite', 'Luminary', 'Enterprise'];
 let dynamicDateType = 'actualStartDate'; // 'actualStartDate' | 'expectedInstallDate' | 'scheduledInstallDate' | 'secondAnalysisDate'
@@ -1496,6 +1510,7 @@ const SITES = [
 
 const PROJECT_HEALTH_VALUES = ['green', 'green', 'yellow', 'red'];
 SITES.forEach((site, index) => {
+  site.opportunityOwner = ['Janoo', 'Carol', 'Chris', 'Rob', 'Antonio', 'Brannon'][index % 6];
   site.projectStatus = site.siteStatus === 'Install' ? 'Completed' : 'Active';
   site.projectHealth = PROJECT_HEALTH_VALUES[index % PROJECT_HEALTH_VALUES.length];
 });
@@ -1510,18 +1525,37 @@ const SUMMARY_FILTERS = {
   'pending-2a': new Set(['GreenWorld Blog', 'FinanceHacks', 'TravelDiaries', 'CookingCorner', 'SportsUncut', 'ParentingNow'])
 };
 const SUMMARY_FILTER_LABELS = {
-  'today-projects': "Today's Projects",
+  'today-projects': 'Projects Started',
   'needs-attention': 'Needs Attention',
-  'pending-install': 'Pending Install',
-  'pending-2a': 'Pending 2A'
+  'pending-install': 'Due for Install',
+  'pending-2a': '2A Due',
+  'gam-issues': 'GAM Issues',
+  'domain-issues': 'Unapproved Domains'
 };
 let activeStatFilter = null;
 
+function matchesReport(site, key) {
+  const today = new Date().toLocaleDateString('en-CA');
+  const due = value => !!value && value.slice(0, 10) <= today;
+  const dc = site.dataCollection || {};
+  const ageOver = (timestamp, days) => timestamp && Date.now() - new Date(timestamp).getTime() > days * 86400000;
+  const norm = value => String(value || '').toLowerCase().replace(/[-_]/g, ' ');
+  if (key === 'today-projects') return site.startDate === today;
+  if (key === 'needs-attention') return Object.values(computeStatus(site)).some(value => norm(value).includes('needs attention'));
+  if (key === 'pending-install') return site.siteStatus === 'Install' && due(site.scheduledInstallDate || site.installDate);
+  if (key === 'pending-2a') return due(site.secondAnalysisDate) && norm(site.secondAnalysis?.state) !== 'accepted';
+  if (key === 'gam-issues') return ['inactive','closed','disapproved','deactivated'].includes(norm(dc.gam)) || ['failed','expired'].some(v => [norm(dc.identity),norm(dc.address)].includes(v)) || (norm(dc.gam) === 'pending' && ageOver(dc.gamPendingSince, 7));
+  if (key === 'domain-issues') return ['ads.txt not updated','disapproved'].includes(norm(dc.domain)) || (norm(dc.domain) === 'pending' && ageOver(dc.domainPendingSince, 14));
+  return false;
+}
+
 function updateStatCards() {
   document.querySelectorAll('.stat-card').forEach(card => {
-    const key = card.classList.contains('todays-projects') ? 'today-projects'
+    const key = card.dataset.filter || (card.classList.contains('todays-projects') ? 'today-projects'
       : card.classList.contains('needs-attention') ? 'needs-attention'
-      : card.classList.contains('pending-2a') ? 'pending-2a' : 'pending-install';
+      : card.classList.contains('pending-2a') ? 'pending-2a' : 'pending-install');
+    const selectedOwners = getMultiSelectValues('filterOwner');
+    card.querySelector('.value').textContent = SITES.filter(site => (!selectedOwners.length || selectedOwners.includes(site.owner)) && matchesReport(site, key)).length;
     const isActive = key === activeStatFilter;
     card.classList.toggle('active', isActive);
     card.setAttribute('aria-pressed', String(isActive));
@@ -1729,11 +1763,11 @@ function expandedContentHtml(site) {
           <div class="quick-info-row"><span class="label">Service Level</span><span class="value">${site.serviceLevel || '—'}</span></div>
           <div class="quick-info-row"><span class="label">Monthly Pageviews</span><span class="value">${site.pageviews != null ? site.pageviews.toLocaleString() : '—'}</span></div>
           <div class="quick-info-row"><span class="label">Contract</span><span class="value">${site.contract === 'in contract' ? 'In contract' : (site.contract === 'No contract' ? 'No contract' : '—')}</span></div>
-          <div class="quick-info-row"><span class="label">Salesforce</span><span class="value"><a href="${SALESFORCE_LINK}" target="_blank">Project Link</a></span></div>
+          <div class="quick-info-row"><span class="label">Salesforce</span><span class="value"><a href="${SALESFORCE_LINK}" target="_blank" rel="noopener">Opportunity Link</a> · <a href="${HANDOFF_LINK}" target="_blank" rel="noopener">Sales Handoff</a></span></div>
           <div class="quick-info-row"><span class="label">Application</span><span class="value"><a href="https://admin.raptive.com/applications" target="_blank">Link</a></span></div>
         </div>
       </div>
-      <div class="quick-info-row"><span class="label">Assisted by Creator Growth</span><span class="value">${site.escalatedToCreatorGrowth ? 'Yes' : 'No'}</span></div>
+      <div class="quick-info-row"><span class="label">Opportunity Owner <button class="annotation" onclick="event.stopPropagation();alert('2. Show the salesperson who owns the opportunity, separately from the onboarding owner.')">2</button></span><span class="value">${site.opportunityOwner}</span></div>
     </div>
     <div class="expanded-sections">
       <div class="expanded-section">
@@ -1820,7 +1854,7 @@ const WHATS_NEXT_DATES = [
   { getVal: s => s.aiResourcesMacroDate || '', label: 'AI Resources Macro' },
   { getVal: s => s.secondAnalysisReminderMacroDate || '', label: '2A Reminder Macro' },
   { getVal: s => s.secondAnalysis?.stateStartedAt ? new Date(s.secondAnalysis.stateStartedAt).toISOString().slice(0,10) : '', label: 'Second Analysis Date' },
-  { getVal: s => s.scheduledInstallDate || s.installDate || '', label: 'Scheduled Install Date' }
+  { getVal: s => s.scheduledInstallDate || s.installDate || '', label: 'Close Date' }
 ];
 function getWhatsNext(site) {
   const today = new Date();
@@ -1964,6 +1998,7 @@ function getMultiSelectValues(selId) {
 }
 
 function filterTable() {
+  updateStatCards();
   const search = document.getElementById('siteNameSearch').value.toLowerCase();
   const siteStatusVals = getMultiSelectValues('filterSiteStatus');
   const adNetworkVals = getMultiSelectValues('filterAdNetwork');
@@ -1980,8 +2015,7 @@ function filterTable() {
     }
     if (siteStatusVals.length && !siteStatusVals.includes(s.siteStatus)) return false;
     if (adNetworkVals.length && !adNetworkVals.includes(s.adNetwork)) return false;
-    if (activeStatFilter === 'needs-attention' && s.action !== 'complete') return false;
-    if (activeStatFilter && activeStatFilter !== 'needs-attention' && !SUMMARY_FILTERS[activeStatFilter]?.has(s.name)) return false;
+    if (activeStatFilter && !matchesReport(s, activeStatFilter)) return false;
     if (currentView === 'needs-attention' && s.action !== 'complete') return false;
     if (activePreset === 'persona-issues') {
       const personaVer = (s.siteSetup?.identityVerification || s.siteSetup?.verification || '').replace(/-/g,' ').toLowerCase();
