@@ -1235,15 +1235,7 @@
         </div>
       </div>
       <div class="filter-group filter-date-range">
-        <label>Expected Install Date</label>
-        <div class="date-range-wrap">
-          <div class="input-wrap"><input type="date" id="filterExpectedInstallDateFrom" onchange="filterTable()" title="From date"></div>
-          <span class="date-range-sep">–</span>
-          <div class="input-wrap"><input type="date" id="filterExpectedInstallDateTo" onchange="filterTable()" title="To date"></div>
-        </div>
-      </div>
-      <div class="filter-group filter-date-range">
-        <label>Scheduled Install Date</label>
+        <label>Close Date</label>
         <div class="date-range-wrap">
           <div class="input-wrap"><input type="date" id="filterScheduledInstallDateFrom" onchange="filterTable()" title="From date"></div>
           <span class="date-range-sep">–</span>
@@ -1290,7 +1282,7 @@
           <th class="col-badge sortable" data-sort="ssGeneral">Site Setup</th>
           <th class="col-badge sortable" data-sort="sa2General">Second Analysis</th>
           <th class="col-badge sortable" data-sort="startDate">Actual Start Date</th>
-          <th class="col-badge sortable" data-sort="scheduledInstallDate">Scheduled Install Date</th>
+          <th class="col-badge sortable" data-sort="scheduledInstallDate">Close Date</th>
           <th class="col-notes">Notes</th>
         </tr>
       </thead>
@@ -1920,7 +1912,7 @@ function renderTable(sites) {
       <td>${badgeHtml(ssGeneral)}</td>
       <td>${badgeHtml(sa2General)}</td>
       <td><input type="date" aria-label="Actual Start Date for ${site.name}" class="install-date-input" value="${site.startDate || ''}" onchange="updateTableDate('${site.name}', 'startDate', this.value)" onclick="event.stopPropagation()"></td>
-      <td><input type="date" aria-label="Scheduled Install Date for ${site.name}" class="install-date-input" value="${site.scheduledInstallDate ?? site.installDate ?? ''}" onchange="updateTableDate('${site.name}', 'scheduledInstallDate', this.value)" onclick="event.stopPropagation()"></td>
+      <td><input type="date" aria-label="Close Date for ${site.name}" class="install-date-input" value="${site.scheduledInstallDate ?? site.installDate ?? ''}" onchange="updateTableDate('${site.name}', 'scheduledInstallDate', this.value)" onclick="event.stopPropagation()"></td>
       <td><input type="text" class="notes-input" placeholder="Add note..." value="${(site.notes || '').replace(/"/g,'&quot;')}" title="${(site.notes || 'Click to add note').replace(/"/g,'&quot;')}" data-site-name="${(site.name || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" onchange="updateNotes(this.dataset.siteName, this.value)" onblur="updateNotes(this.dataset.siteName, this.value)" onclick="event.stopPropagation()"></td>`;
 
     tbody.appendChild(tr);
@@ -2033,14 +2025,11 @@ function filterTable() {
     }
     const actualStartFrom = document.getElementById('filterActualStartDateFrom')?.value;
     const actualStartTo = document.getElementById('filterActualStartDateTo')?.value;
-    const expectedInstallFrom = document.getElementById('filterExpectedInstallDateFrom')?.value;
-    const expectedInstallTo = document.getElementById('filterExpectedInstallDateTo')?.value;
     const scheduledInstallFrom = document.getElementById('filterScheduledInstallDateFrom')?.value;
     const scheduledInstallTo = document.getElementById('filterScheduledInstallDateTo')?.value;
     const secondAnalysisFrom = document.getElementById('filterSecondAnalysisDateFrom')?.value;
     const secondAnalysisTo = document.getElementById('filterSecondAnalysisDateTo')?.value;
     if (!dateInRange(s.startDate || '', actualStartFrom, actualStartTo)) return false;
-    if (!dateInRange((s.expectedInstallDate || s.installDate) || '', expectedInstallFrom, expectedInstallTo)) return false;
     if (!dateInRange(s.scheduledInstallDate ?? s.installDate ?? '', scheduledInstallFrom, scheduledInstallTo)) return false;
     const sa2Date = s.secondAnalysis?.stateStartedAt ? new Date(s.secondAnalysis.stateStartedAt).toISOString().slice(0,10) : '';
     if (!dateInRange(sa2Date, secondAnalysisFrom, secondAnalysisTo)) return false;
@@ -2143,7 +2132,7 @@ function clearFilters() {
   });
   const inputIds = [
     'siteNameSearch', 'filterActualStartDateFrom', 'filterActualStartDateTo', 'filterSecondAnalysisDateFrom', 'filterSecondAnalysisDateTo',
-    'filterExpectedInstallDateFrom', 'filterExpectedInstallDateTo', 'filterScheduledInstallDateFrom', 'filterScheduledInstallDateTo'
+    'filterScheduledInstallDateFrom', 'filterScheduledInstallDateTo'
   ];
   inputIds.forEach(id => {
     const el = document.getElementById(id);
