@@ -1500,8 +1500,8 @@ const SITES = [
   }
 ];
 
-const PROJECT_HEALTH_VALUES = ['green', 'green', 'yellow'];
-const PROJECT_HEALTH_LABELS = { green: 'On track', yellow: 'At risk' };
+const PROJECT_HEALTH_VALUES = ['green', 'green', 'yellow', 'red'];
+const PROJECT_HEALTH_LABELS = { green: 'On track', yellow: 'At risk', red: 'Off track' };
 SITES.forEach((site, index) => {
   site.opportunityOwner = ['Janoo', 'Carol', 'Chris', 'Rob', 'Antonio', 'Brannon'][index % 6];
   site.projectStatus = site.siteStatus === 'Install' ? 'Completed' : 'Active';
