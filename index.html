@@ -1500,7 +1500,8 @@ const SITES = [
   }
 ];
 
-const PROJECT_HEALTH_VALUES = ['green', 'green', 'yellow', 'red'];
+const PROJECT_HEALTH_VALUES = ['green', 'green', 'yellow'];
+const PROJECT_HEALTH_LABELS = { green: 'On track', yellow: 'At risk' };
 SITES.forEach((site, index) => {
   site.opportunityOwner = ['Janoo', 'Carol', 'Chris', 'Rob', 'Antonio', 'Brannon'][index % 6];
   site.projectStatus = site.siteStatus === 'Install' ? 'Completed' : 'Active';
@@ -1903,7 +1904,7 @@ function renderTable(sites) {
         <a href="#">${site.name}</a>
       </td>
       <td>${site.registeredCompanyName || '—'}</td>
-      <td><span class="project-health ${site.projectHealth}">${site.projectHealth[0].toUpperCase() + site.projectHealth.slice(1)}</span></td>
+      <td><span class="project-health ${site.projectHealth}">${PROJECT_HEALTH_LABELS[site.projectHealth]}</span></td>
       <td>${site.adNetwork || '—'}</td>
       <td class="col-owner"><select class="owner-select" onchange="updateOwner('${site.name}', this.value)" onclick="event.stopPropagation()">${ownerOptions}</select></td>
       <td>${badgeHtml(dcGeneral)}</td>
@@ -2063,7 +2064,7 @@ function getSortValue(site, col) {
   if (col === 'name') return (site.name || '').toLowerCase();
   if (col === 'adNetwork') return (site.adNetwork || '').toLowerCase();
   if (col === 'projectStatus') return (site.projectStatus || '').toLowerCase();
-  if (col === 'projectHealth') return (site.projectHealth || '').toLowerCase();
+  if (col === 'projectHealth') return (PROJECT_HEALTH_LABELS[site.projectHealth] || '').toLowerCase();
   if (col === 'owner') return (site.owner || '').toLowerCase();
   if (col === 'lastUpdated') return site.lastUpdated || '';
   if (col === 'dynamicDate') return getDynamicDateValue(site) || '';
