@@ -1243,7 +1243,7 @@
         </div>
       </div>
       <div class="filter-group filter-date-range">
-        <label>Close Date <button type="button" class="annotation" onclick="alert('6. Rename Scheduled Install Date to Close Date in Homebase.')">6</button></label>
+        <label>Scheduled Install Date</label>
         <div class="date-range-wrap">
           <div class="input-wrap"><input type="date" id="filterScheduledInstallDateFrom" onchange="filterTable()" title="From date"></div>
           <span class="date-range-sep">–</span>
@@ -1280,7 +1280,7 @@
         <tr>
           <th style="width:32px"><input type="checkbox" id="checkAll" onchange="toggleAll(this)"></th>
           <th class="col-site sortable" data-sort="name">Site Name</th>
-          <th class="col-badge sortable" data-sort="projectStatus">Project Status</th>
+          <th class="col-badge sortable" data-sort="organization">Organization</th>
           <th class="col-badge sortable" data-sort="projectHealth">Project Health</th>
           <th class="col-ad-network sortable" data-sort="adNetwork">Ad Network</th>
           <th class="col-owner sortable" data-sort="owner">Owner</th>
@@ -1289,8 +1289,8 @@
           <th class="col-badge sortable" data-sort="saGeneral">Site Analysis</th>
           <th class="col-badge sortable" data-sort="ssGeneral">Site Setup</th>
           <th class="col-badge sortable" data-sort="sa2General">Second Analysis</th>
-          <th class="col-badge"><span class="date-col-header"><select class="date-type-select" onchange="setDynamicDateType(this.value)" onclick="event.stopPropagation()"><option value="actualStartDate">Actual Start Date</option><option value="secondAnalysisDate">Second Analysis Date</option><option value="expectedInstallDate">Expected Install Date</option><option value="scheduledInstallDate">Close Date</option></select><span class="sortable sort-indicator" data-sort="dynamicDate" onclick="event.stopPropagation(); sortByColumn('dynamicDate')" title="Sort">↕</span></span></th>
-          <th class="col-badge sortable" data-sort="lastUpdated">Zendesk Ticket</th>
+          <th class="col-badge sortable" data-sort="startDate">Actual Start Date</th>
+          <th class="col-badge sortable" data-sort="scheduledInstallDate">Scheduled Install Date</th>
           <th class="col-notes">Notes</th>
         </tr>
       </thead>
@@ -1542,7 +1542,7 @@ function matchesReport(site, key) {
   const norm = value => String(value || '').toLowerCase().replace(/[-_]/g, ' ');
   if (key === 'today-projects') return site.startDate === today;
   if (key === 'needs-attention') return Object.values(computeStatus(site)).some(value => norm(value).includes('needs attention'));
-  if (key === 'pending-install') return site.siteStatus === 'Install' && due(site.scheduledInstallDate || site.installDate);
+  if (key === 'pending-install') return site.siteStatus === 'Install' && due(site.scheduledInstallDate ?? site.installDate);
   if (key === 'pending-2a') return due(site.secondAnalysisDate) && norm(site.secondAnalysis?.state) !== 'accepted';
   if (key === 'gam-issues') return ['inactive','closed','disapproved','deactivated'].includes(norm(dc.gam)) || ['failed','expired'].some(v => [norm(dc.identity),norm(dc.address)].includes(v)) || (norm(dc.gam) === 'pending' && ageOver(dc.gamPendingSince, 7));
   if (key === 'domain-issues') return ['ads.txt not updated','disapproved'].includes(norm(dc.domain)) || (norm(dc.domain) === 'pending' && ageOver(dc.domainPendingSince, 14));
@@ -1763,6 +1763,7 @@ function expandedContentHtml(site) {
           <div class="quick-info-row"><span class="label">Service Level</span><span class="value">${site.serviceLevel || '—'}</span></div>
           <div class="quick-info-row"><span class="label">Monthly Pageviews</span><span class="value">${site.pageviews != null ? site.pageviews.toLocaleString() : '—'}</span></div>
           <div class="quick-info-row"><span class="label">Contract</span><span class="value">${site.contract === 'in contract' ? 'In contract' : (site.contract === 'No contract' ? 'No contract' : '—')}</span></div>
+          <div class="quick-info-row"><span class="label">Zendesk Ticket</span><span class="value"><a href="https://raptive.zendesk.com/agent/home/tickets" target="_blank" rel="noopener">Ticket Link</a></span></div>
           <div class="quick-info-row"><span class="label">Salesforce</span><span class="value"><a href="${SALESFORCE_LINK}" target="_blank" rel="noopener">Opportunity Link</a> · <a href="${HANDOFF_LINK}" target="_blank" rel="noopener">Sales Handoff</a></span></div>
           <div class="quick-info-row"><span class="label">Application</span><span class="value"><a href="https://admin.raptive.com/applications" target="_blank">Link</a></span></div>
         </div>
@@ -1805,7 +1806,7 @@ function expandedHtml(site) {
   const multisiteClass = site.multisiteCount > 1 ? ' multisite-group' : '';
   return `
     <tr class="expanded-row${multisiteClass}" id="exp-${site.name.replace(/\s/g,'_')}">
-      <td colspan="13">
+      <td colspan="14">
         <div class="expanded-content">${expandedContentHtml(site)}</div>
       </td>
     </tr>`;
@@ -1909,7 +1910,7 @@ function renderTable(sites) {
         <button class="expand-btn" id="btn-${key}" onclick="toggleRow('${site.name}', event)">▶</button>
         <a href="#">${site.name}</a>
       </td>
-      <td><span class="project-status-badge ${site.projectStatus.toLowerCase().replace(/\s/g, '-')}">${site.projectStatus}</span></td>
+      <td>${site.registeredCompanyName || '—'}</td>
       <td><span class="project-health ${site.projectHealth}">${site.projectHealth[0].toUpperCase() + site.projectHealth.slice(1)}</span></td>
       <td>${site.adNetwork || '—'}</td>
       <td class="col-owner"><select class="owner-select" onchange="updateOwner('${site.name}', this.value)" onclick="event.stopPropagation()">${ownerOptions}</select></td>
@@ -1918,8 +1919,8 @@ function renderTable(sites) {
       <td>${badgeHtml(saGeneral)}</td>
       <td>${badgeHtml(ssGeneral)}</td>
       <td>${badgeHtml(sa2General)}</td>
-      <td><input type="date" class="install-date-input" value="${dynamicDateVal}" onchange="updateDynamicDate('${site.name}', this.value)" onclick="event.stopPropagation()"></td>
-      <td class="zen-ticket-cell"><a href="https://raptive.zendesk.com/agent/home/tickets" target="_blank" class="btn-link-zen">&#128172; Ticket</a><span class="zen-ticket-date">${formatDateMdY(site.lastUpdated)}</span></td>
+      <td><input type="date" aria-label="Actual Start Date for ${site.name}" class="install-date-input" value="${site.startDate || ''}" onchange="updateTableDate('${site.name}', 'startDate', this.value)" onclick="event.stopPropagation()"></td>
+      <td><input type="date" aria-label="Scheduled Install Date for ${site.name}" class="install-date-input" value="${site.scheduledInstallDate ?? site.installDate ?? ''}" onchange="updateTableDate('${site.name}', 'scheduledInstallDate', this.value)" onclick="event.stopPropagation()"></td>
       <td><input type="text" class="notes-input" placeholder="Add note..." value="${(site.notes || '').replace(/"/g,'&quot;')}" title="${(site.notes || 'Click to add note').replace(/"/g,'&quot;')}" data-site-name="${(site.name || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" onchange="updateNotes(this.dataset.siteName, this.value)" onblur="updateNotes(this.dataset.siteName, this.value)" onclick="event.stopPropagation()"></td>`;
 
     tbody.appendChild(tr);
@@ -1965,6 +1966,14 @@ function getNextStep(site, dc, sa, ss, sa2) {
   }
   if (sa2 !== 'sa2-accepted') return 'Second Analysis';
   return 'Done';
+}
+
+function updateTableDate(siteName, field, val) {
+  const site = SITES.find(s => s.name === siteName);
+  if (!site) return;
+  site[field] = val;
+  site.lastUpdated = new Date().toISOString().slice(0,10);
+  filterTable();
 }
 
 function updateDynamicDate(siteName, val) {
@@ -2032,7 +2041,7 @@ function filterTable() {
     const secondAnalysisTo = document.getElementById('filterSecondAnalysisDateTo')?.value;
     if (!dateInRange(s.startDate || '', actualStartFrom, actualStartTo)) return false;
     if (!dateInRange((s.expectedInstallDate || s.installDate) || '', expectedInstallFrom, expectedInstallTo)) return false;
-    if (!dateInRange((s.scheduledInstallDate || s.installDate) || '', scheduledInstallFrom, scheduledInstallTo)) return false;
+    if (!dateInRange(s.scheduledInstallDate ?? s.installDate ?? '', scheduledInstallFrom, scheduledInstallTo)) return false;
     const sa2Date = s.secondAnalysis?.stateStartedAt ? new Date(s.secondAnalysis.stateStartedAt).toISOString().slice(0,10) : '';
     if (!dateInRange(sa2Date, secondAnalysisFrom, secondAnalysisTo)) return false;
     if (serviceLevelVals.length && !serviceLevelVals.includes(s.serviceLevel || '')) return false;
@@ -2059,6 +2068,9 @@ function filterTable() {
 }
 
 function getSortValue(site, col) {
+  if (col === 'organization') return (site.registeredCompanyName || '').toLowerCase();
+  if (col === 'startDate') return site.startDate || '';
+  if (col === 'scheduledInstallDate') return site.scheduledInstallDate ?? site.installDate ?? '';
   if (col === 'name') return (site.name || '').toLowerCase();
   if (col === 'adNetwork') return (site.adNetwork || '').toLowerCase();
   if (col === 'projectStatus') return (site.projectStatus || '').toLowerCase();
